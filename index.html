@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b18"><meta name="description" content="Signal-only Live forex currency-pair analysis dashboard">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FX Signal Lab</title>
+<style>
+:root{--bg:#080a16;--panel:#11152a;--panel2:#171c35;--line:#292f50;--txt:#eef1ff;--muted:#8e98bb;--green:#29d99a;--red:#ff6375;--yellow:#ffc85c;--blue:#61b9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#171b3b 0,#080a16 58%);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px 13px 30px;max-width:850px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 16px}.brand{font-size:20px;font-weight:850;letter-spacing:.4px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:11px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--yellow);font-size:11px}
+.panel{background:linear-gradient(145deg,rgba(23,28,53,.98),rgba(13,16,34,.98));border:1px solid var(--line);border-radius:17px;padding:14px;margin:11px 0;box-shadow:0 8px 25px #0003}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}.field input,.field select{width:100%;background:#090d20;border:1px solid #303858;color:var(--txt);border-radius:10px;padding:11px;font-size:14px;min-width:0}
+button{border:0;border-radius:11px;padding:12px 14px;font-weight:750;color:#06140f;background:linear-gradient(90deg,#23c98e,#4ce3ad);width:100%;margin-top:10px;font-size:14px}button.secondary{background:#252c4b;color:var(--txt);border:1px solid #394366}
+.status{color:var(--muted);font-size:11px;margin-top:9px;min-height:16px}.signal{text-align:center;padding:20px 10px}.signal .eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:800}.signal h1{font-size:34px;line-height:1.2;margin:8px 0;color:var(--yellow)}.signal h1.call{color:var(--green)}.signal h1.put{color:var(--red)}.signal p{color:var(--muted);margin:5px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.stat{background:#090d20;border:1px solid #252d4b;border-radius:10px;padding:10px 5px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{display:block;margin-top:4px;font-size:14px}
+.section-title{font-size:11px;letter-spacing:1.3px;color:var(--muted);font-weight:800;margin-bottom:11px}.meter{height:9px;background:#090d20;border-radius:99px;overflow:hidden;margin:10px 0}.meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green));transition:width .3s}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#0b1023;border:1px solid #252d4b;border-radius:10px;padding:10px}.metric span{color:var(--muted);font-size:10px;display:block}.metric b{display:block;margin-top:5px;font-size:13px}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}
+canvas{width:100%;height:190px;display:block;background:#090d20;border-radius:12px;border:1px solid #252d4b}
+.disclaimer{font-size:11px;color:var(--muted);line-height:1.5}.history{font-size:12px;color:var(--muted);max-height:150px;overflow:auto}.history div{padding:7px 0;border-bottom:1px solid #252d4b;display:flex;justify-content:space-between;gap:8px}
+@media(min-width:650px){.controls{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">FX <span>SIGNAL LAB</span></div><div class="sub">LIVE FOREX • signal-only analysis</div></div><div class="pill">REAL TRADING OFF</div></header>
+
+<section class="panel">
+ <div class="section-title">LIVE FX DATA CONNECTION</div>
+ <div class="controls">
+  <div class="field"><label>TWELVE DATA API KEY</label><input id="apiKey" type="password" placeholder="Paste Twelve Data API key"></div>
+  <div class="field"><label>ASSET</label><select id="asset">
+  <option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option>
+  <option value="USD/JPY">USD/JPY</option><option value="AUD/USD">AUD/USD</option>
+  <option value="NZD/USD">NZD/USD</option><option value="USD/CAD">USD/CAD</option>
+  <option value="USD/CHF">USD/CHF</option><option value="EUR/GBP">EUR/GBP</option>
+  <option value="EUR/JPY">EUR/JPY</option><option value="GBP/JPY">GBP/JPY</option>
+  <option value="EUR/CHF">EUR/CHF</option><option value="GBP/CHF">GBP/CHF</option>
+ </select></div>
+  <div class="field"><label>MAIN TIMEFRAME (DEFAULT M1)</label><select id="tf"><option value="60">M1</option><option value="300">M5</option><option value="900">M15</option><option value="1800">M30</option><option value="3600">H1</option></select></div>
+  <div class="field"><label>REFRESH</label><select id="refresh"><option value="15000">15 seconds</option><option value="30000">30 seconds</option><option value="60000">60 seconds</option><option value="0">Manual only</option></select></div>
+ </div>
+ <button id="connect">CONNECT & ANALYZE</button>
+ <button class="secondary" id="save">SAVE SETTINGS ON THIS DEVICE</button>
+ <div class="status" id="status">Not connected. Add a market-data API key to begin.</div>
+</section>
+
+<section class="panel signal">
+ <div class="eyebrow">LATEST ANALYSIS</div>
+ <h1 id="signal">WAITING</h1><p id="reason">Connect Twelve Data to retrieve live-market FX candles.</p>
+ <div class="stats"><div class="stat"><small>ASSET</small><b id="sAsset">—</b></div><div class="stat"><small>TIMEFRAME</small><b id="sTf">M1</b></div><div class="stat"><small>CONFIRMATION SCORE</small><b id="score">—</b></div></div>
+ <div class="meter"><div id="meter"></div></div>
+ <p id="entryNote">Entry: wait for a fully closed candle confirmation.</p>
+</section>
+
+<section class="panel"><div class="section-title">PRICE CHART • RECENT CANDLES</div><canvas id="chart" width="900" height="330"></canvas></section>
+<section class="panel"><div class="section-title">INDICATOR CHECKLIST</div><div class="grid2" id="metrics">
+ <div class="metric"><span>EMA 9 / EMA 21</span><b>—</b></div><div class="metric"><span>RSI (14)</span><b>—</b></div>
+ <div class="metric"><span>MACD</span><b>—</b></div><div class="metric"><span>PRICE MOMENTUM</span><b>—</b></div>
+ <div class="metric"><span>SUPPORT / RESISTANCE</span><b>—</b></div><div class="metric"><span>MARKET CONDITION</span><b>—</b></div>
+ <div class="metric"><span>CANDLE CONFIRMATION</span><b>—</b></div><div class="metric"><span>BREAKOUT CHECK</span><b>—</b></div>
+ </div></section>
+<section class="panel"><div class="section-title">SESSION SIGNAL LOG</div><div class="history" id="history">No signals recorded in this session.</div><button class="secondary" id="clear">CLEAR SESSION LOG</button></section>
+<section class="panel disclaimer"><b>Important:</b> Quotex does not publish an official public developer API. This app expects an independent third-party market-data provider that claims to supply live forex candles. Verify that provider, its current pricing, privacy and data accuracy yourself. Its feed may differ from the price shown in your Quotex terminal. Signals are calculations, not predictions or guaranteed outcomes. Do not enter your Quotex password, session cookie or account credentials here. The API key is kept only in this browser's local storage if you choose Save Settings. This app cannot place trades.</section>
+<script src="app.js"></script>
+</body></html>

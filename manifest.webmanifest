@@ -1,0 +1,10 @@
+{
+  "name": "FX Signal Lab",
+  "short_name": "FX Signal",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080a16",
+  "theme_color": "#090b18",
+  "description": "Signal-only live forex currency-pair analysis dashboard",
+  "icons": []
+}
