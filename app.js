@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let timer=null, candles=[], log=[];
+let timer=null, candles=[], log=[], requestInFlight=false;
 const tfName=()=>({60:"M1",300:"M5",900:"M15",1800:"M30",3600:"H1"})[$("tf").value]||"M1";
 function status(t){$("status").textContent=t}
 function sma(a,n){return a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n}
@@ -7,8 +7,8 @@ function emaArr(a,n){let k=2/(n+1),out=[];a.forEach((v,i)=>out.push(i===0?v:v*k+
 function rsi(a,n=14){if(a.length<n+1)return null;let up=0,dn=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)up+=d;else dn-=d}if(dn===0)return 100;return 100-100/(1+up/dn)}
 function analyze(cs){
  const c=cs.slice().sort((a,b)=>a.time-b.time),cl=c.map(x=>+x.close),last=c[c.length-1],prev=c[c.length-2];
- const e9=emaArr(cl,9),e21=emaArr(cl,21),e12=emaArr(cl,12),e26=emaArr(cl,26),mac=e12.map((v,i)=>v-e26[i]),sig=emaArr(mac,9);
- const rv=rsi(cl),up=e9.at(-1)>e21.at(-1),macUp=mac.at(-1)>sig.at(-1),mom=cl.at(-1)>cl.at(-4);
+ const e9=emaArr(cl,9),e21=emaArr(cl,21),e12=emaArr(cl,12),e26=emaArr(cl,26),mac=e12.map((v,i)=>v-e26[i]),macSignal=emaArr(mac,9);
+ const rv=rsi(cl),up=e9.at(-1)>e21.at(-1),macUp=mac.at(-1)>macSignal.at(-1),mom=cl.at(-1)>cl.at(-4);
  const body=Math.abs(last.close-last.open),range=Math.max(last.high-last.low,1e-10),bull=last.close>last.open,bear=last.close<last.open;
  const bullish=bull&&body/range>.45&&last.close>prev.close, bearish=bear&&body/range>.45&&last.close<prev.close;
  const recent=c.slice(-20),hi=Math.max(...recent.map(x=>+x.high)),lo=Math.min(...recent.map(x=>+x.low));
@@ -55,8 +55,11 @@ function drawChart(c){let cv=$("chart"),ctx=cv.getContext("2d"),w=cv.width,h=cv.
  data.forEach((x,i)=>{let xx=i*step+step*.5,yo=h-(x.open-min)/(max-min)*h,yc=h-(x.close-min)/(max-min)*h,yh=h-(x.high-min)/(max-min)*h,yl=h-(x.low-min)/(max-min)*h;ctx.strokeStyle=x.close>=x.open?"#28d99a":"#ff6375";ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke();let bh=Math.max(2,Math.abs(yc-yo));ctx.fillRect(xx-step*.28,Math.min(yo,yc),step*.56,bh)});
 }
 async function fetchCandles(){
+ if(requestInFlight)return;
  const key=$("apiKey").value.trim();if(!key){status("Add your independent data-provider API key first.");return}
- const sym=$("asset").value,tf=$("tf").value;status("Requesting live forex candles from Twelve Data…");
+ const sym=$("asset").value,tf=$("tf").value;
+ if(!sym){status("Choose a supported forex pair, such as EUR/USD.");return;}
+ requestInFlight=true;status("Requesting live forex candles from Twelve Data…");
  try{
   const interval=({"60":"1min","300":"5min","900":"15min","1800":"30min","3600":"1h"})[tf];
   const params=new URLSearchParams({symbol:sym,interval,outputsize:"200",order:"ASC",timezone:"UTC",apikey:key});
@@ -73,13 +76,18 @@ async function fetchCandles(){
   const closed=normalized.filter(x=>x.time+seconds<=now);
   if(closed.length<40)throw new Error("Not enough completed candles. Wait for more data or choose a higher timeframe.");
   render(closed);status(`Connected to Twelve Data · ${closed.length} completed candles · last update ${new Date().toLocaleTimeString()}`);
- }catch(e){status("Connection error: "+e.message+". If this is a browser CORS error, a secure proxy is required.");}
+ }catch(e){
+  const msg=e instanceof TypeError?"The browser could not reach Twelve Data. This may be a CORS/network restriction; a secure server-side proxy is required if it repeats.":e.message;
+  status("Connection error: "+msg);
+ }finally{requestInFlight=false;}
 }
 function restart(){if(timer)clearInterval(timer);let ms=+$("refresh").value;if(ms)timer=setInterval(fetchCandles,ms)}
 $("connect").onclick=()=>{fetchCandles();restart()};
-$("save").onclick=()=>{localStorage.setItem("otc_key",$("apiKey").value);localStorage.setItem("otc_asset",$("asset").value);localStorage.setItem("otc_tf",$("tf").value);localStorage.setItem("otc_refresh",$("refresh").value);status("Settings saved in this browser on this device.")};
+$("save").onclick=()=>{localStorage.setItem("fx_key",$("apiKey").value);localStorage.setItem("fx_asset",$("asset").value);localStorage.setItem("fx_tf",$("tf").value);localStorage.setItem("fx_refresh",$("refresh").value);status("Settings saved in this browser on this device.")};
 $("clear").onclick=()=>{log=[];renderLog()};
 ["asset","tf"].forEach(id=>$(id).onchange=()=>{if(candles.length)fetchCandles()});
 $("refresh").onchange=restart;
-$("apiKey").value=localStorage.getItem("otc_key")||"";$("asset").value=localStorage.getItem("otc_asset")||"EURGBP_otc";$("tf").value="60";$("refresh").value=localStorage.getItem("otc_refresh")||"15000";$("sTf").textContent=tfName();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+$("apiKey").value=localStorage.getItem("fx_key")||"";$("asset").value=localStorage.getItem("fx_asset")||"EUR/USD";$("tf").value=localStorage.getItem("fx_tf")||"60";$("refresh").value=localStorage.getItem("fx_refresh")||"15000";$("sTf").textContent=tfName();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("./sw.js").catch(()=>status("App loaded; offline cache could not be enabled."));
+}
