@@ -15,7 +15,7 @@ button{border:0;border-radius:11px;padding:12px 14px;font-weight:750;color:#0614
 .status{color:var(--muted);font-size:11px;margin-top:9px;min-height:16px}.signal{text-align:center;padding:20px 10px}.signal .eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:800}.signal h1{font-size:34px;line-height:1.2;margin:8px 0;color:var(--yellow)}.signal h1.call{color:var(--green)}.signal h1.put{color:var(--red)}.signal p{color:var(--muted);margin:5px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.stat{background:#090d20;border:1px solid #252d4b;border-radius:10px;padding:10px 5px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{display:block;margin-top:4px;font-size:14px}
 .section-title{font-size:11px;letter-spacing:1.3px;color:var(--muted);font-weight:800;margin-bottom:11px}.meter{height:9px;background:#090d20;border-radius:99px;overflow:hidden;margin:10px 0}.meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green));transition:width .3s}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#0b1023;border:1px solid #252d4b;border-radius:10px;padding:10px}.metric span{color:var(--muted);font-size:10px;display:block}.metric b{display:block;margin-top:5px;font-size:13px}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}
 canvas{width:100%;height:190px;display:block;background:#090d20;border-radius:12px;border:1px solid #252d4b}
-.disclaimer{font-size:11px;color:var(--muted);line-height:1.5}.history{font-size:12px;color:var(--muted);max-height:150px;overflow:auto}.history div{padding:7px 0;border-bottom:1px solid #252d4b;display:flex;justify-content:space-between;gap:8px}
+.chart-note{font-size:11px;color:var(--blue);margin:-3px 0 9px;line-height:1.45}.chart-legend{font-size:10px;color:var(--muted);margin-top:8px}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px}.disclaimer{font-size:11px;color:var(--muted);line-height:1.5}.history{font-size:12px;color:var(--muted);max-height:150px;overflow:auto}.history div{padding:7px 0;border-bottom:1px solid #252d4b;display:flex;justify-content:space-between;gap:8px}
 @media(min-width:650px){.controls{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -25,7 +25,7 @@ canvas{width:100%;height:190px;display:block;background:#090d20;border-radius:12
 <section class="panel">
  <div class="section-title">LIVE FX DATA CONNECTION</div>
  <div class="controls">
-  <div class="field"><label>TWELVE DATA API KEY</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste Twelve Data API key"></div>
+  <div class="field"><label>TWELVE DATA API KEY</label><input id="apiKey" type="password" placeholder="Paste Twelve Data API key"></div>
   <div class="field"><label>ASSET</label><select id="asset">
   <option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option>
   <option value="USD/JPY">USD/JPY</option><option value="AUD/USD">AUD/USD</option>
@@ -45,12 +45,12 @@ canvas{width:100%;height:190px;display:block;background:#090d20;border-radius:12
 <section class="panel signal">
  <div class="eyebrow">LATEST ANALYSIS</div>
  <h1 id="signal">WAITING</h1><p id="reason">Connect Twelve Data to retrieve live-market FX candles.</p>
- <div class="stats"><div class="stat"><small>ASSET</small><b id="sAsset">—</b></div><div class="stat"><small>TIMEFRAME</small><b id="sTf">M1</b></div><div class="stat"><small>CONFIRMATION SCORE</small><b id="score">—</b></div></div>
+ <div class="stats"><div class="stat"><small>ASSET</small><b id="sAsset">—</b></div><div class="stat"><small>TIMEFRAME</small><b id="sTf">M1</b></div><div class="stat"><small>INDICATOR ALIGNMENT</small><b id="score">—</b></div></div>
  <div class="meter"><div id="meter"></div></div>
  <p id="entryNote">Entry: wait for a fully closed candle confirmation.</p>
 </section>
 
-<section class="panel"><div class="section-title">PRICE CHART • RECENT CANDLES</div><canvas id="chart" width="900" height="330"></canvas></section>
+<section class="panel"><div class="section-title">PRICE CHART • RECENT CANDLES</div><div class="chart-note" id="liveInfo">Waiting for market data…</div><canvas id="chart" width="900" height="330"></canvas><div class="chart-legend"><span class="live-dot"></span> Live forming candle is shown when supplied; signals use closed candles only.</div></section>
 <section class="panel"><div class="section-title">INDICATOR CHECKLIST</div><div class="grid2" id="metrics">
  <div class="metric"><span>EMA 9 / EMA 21</span><b>—</b></div><div class="metric"><span>RSI (14)</span><b>—</b></div>
  <div class="metric"><span>MACD</span><b>—</b></div><div class="metric"><span>PRICE MOMENTUM</span><b>—</b></div>
